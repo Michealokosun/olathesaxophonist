@@ -6,27 +6,32 @@ import SiteFooter from "@/components/site/site-footer";
 import SiteHeader from "@/components/site/site-header";
 import AvailabilitySection from "@/features/home/components/availability-section";
 import BookingPolicyModal from "@/features/home/components/booking-policy-modal";
-import BookingSection from "@/features/home/components/booking-section";
 import HeroSection from "@/features/home/components/hero-section";
 import IntroScreen from "@/features/home/components/intro-screen";
 import OffersSection from "@/features/home/components/offers-section";
+import SocialMediaSection from "@/features/home/components/social-media-section";
 import VideoShowcaseSection from "@/features/home/components/video-showcase-section";
 
 export default function HomePage() {
-  const [intro, setIntro] = useState(true);
-  const [heroReady, setHeroReady] = useState(false);
+  const [intro, setIntro] = useState(false);
+  const [heroReady, setHeroReady] = useState(true);
   const [policyOpen, setPolicyOpen] = useState(false);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setIntro(false), 5200);
+    try {
+      if (window.sessionStorage.getItem("ola_intro_seen")) {
+        return;
+      }
+      window.sessionStorage.setItem("ola_intro_seen", "1");
+    } catch {
+      return;
+    }
+
+    setIntro(true);
+    setHeroReady(false);
+    const timer = window.setTimeout(() => setIntro(false), 4500);
     return () => window.clearTimeout(timer);
   }, []);
-
-  useEffect(() => {
-    if (intro) return;
-    const timer = window.setTimeout(() => setPolicyOpen(true), 8000);
-    return () => window.clearTimeout(timer);
-  }, [intro]);
 
   return (
     <>
@@ -42,10 +47,10 @@ export default function HomePage() {
         <HeroSection ready={heroReady} />
         <VideoShowcaseSection />
         <OffersSection />
-        <BookingSection />
+        <SocialMediaSection />
         <AvailabilitySection />
       </main>
-      <SiteFooter />
+      <SiteFooter onOpenPolicy={() => setPolicyOpen(true)} />
     </>
   );
 }

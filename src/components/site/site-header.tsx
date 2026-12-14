@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { ArrowRight, Menu, X } from "lucide-react";
 
 export default function SiteHeader() {
@@ -8,13 +9,13 @@ export default function SiteHeader() {
 
   return (
     <header className="topbar">
-      <a href="#home" className="wordmark brand-lockup">
+      <Link href="/#home" className="wordmark brand-lockup">
         <span className="brand-icon">♬</span>
         <span>
           <b>MICHAEL OLA</b>
           <small>OLA THE SAXOPHONIST</small>
         </span>
-      </a>
+      </Link>
       <button
         className="menu-toggle"
         aria-label="Toggle navigation"
@@ -23,23 +24,22 @@ export default function SiteHeader() {
         {menuOpen ? <X /> : <Menu />}
       </button>
       <nav className={menuOpen ? "nav open" : "nav"}>
-        <a href="#offers" onClick={() => setMenuOpen(false)}>
+        <Link href="/#offers" onClick={() => setMenuOpen(false)}>
           What we offer
-        </a>
-        <a href="#booking" onClick={() => setMenuOpen(false)}>
-          Booking details
-        </a>
-        <a href="#availability" onClick={() => setMenuOpen(false)}>
+        </Link>
+        <Link href="/#social" onClick={() => setMenuOpen(false)}>
+          Connect
+        </Link>
+        <Link href="/#availability" onClick={() => setMenuOpen(false)}>
           Availability
-        </a>
-        <a
+        </Link>
+        <Link
           className="nav-cta"
-          href="#availability"
-          target="_blank"
-          rel="noreferrer"
+          href="/book"
+          onClick={() => setMenuOpen(false)}
         >
-          View Availability <ArrowRight size={14} />
-        </a>
+          Book a Gig <ArrowRight size={14} />
+        </Link>
       </nav>
     </header>
   );

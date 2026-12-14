@@ -8,7 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-import { instagram, months, whatsapp } from "@/features/home/data";
+import { instagram, months } from "@/features/home/data";
 import { scrollReveal } from "@/features/home/scroll-reveal";
 
 type AvailabilityResponse = {
@@ -44,10 +44,9 @@ export default function AvailabilitySection() {
     month: "2-digit",
     day: "2-digit",
   }).format(new Date());
-  const whatsappMessage = selected
-    ? `Hello Ola, I’d like to make reservation  about booking you for ${months[month.getMonth()]} ${selected}, ${month.getFullYear()} and what the next steps are. Thank you!`
+  const selectedDateKey = selected
+    ? `${key}-${String(selected).padStart(2, "0")}`
     : "";
-  const whatsappLink = `${whatsapp}?text=${encodeURIComponent(whatsappMessage)}`;
 
   useEffect(() => {
     let activeController: AbortController | undefined;
@@ -107,7 +106,7 @@ export default function AvailabilitySection() {
   return (
     <section className="availability-section section" id="availability">
       <motion.div className="section-kicker" {...scrollReveal}>
-        03 — CHECK YOUR DATE
+        04 — CHECK YOUR DATE
       </motion.div>
       <div className="availability-grid">
         <motion.div className="availability-copy" {...scrollReveal}>
@@ -132,14 +131,7 @@ export default function AvailabilitySection() {
             Calendar dates are a preview, not reservations. Confirm availability
             directly before paying a deposit.
           </small>
-          <a
-            className="availability-instagram"
-            href={instagram}
-            target="_blank"
-            rel="noreferrer"
-          >
-            @olathesaxophonist <ArrowUpRight size={14} />
-          </a>
+        
         </motion.div>
         <motion.div className="calendar-card" {...scrollReveal}>
           <div className="calendar-head">
@@ -217,15 +209,14 @@ export default function AvailabilitySection() {
                   <strong>
                     {months[month.getMonth()]} {selected}
                   </strong>{" "}
-                  is listed as available. Message Ola to confirm.
+                  is listed as available. Pick a time slot and submit your
+                  booking request.
                 </p>
                 <a
-                  href={whatsappLink}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`Message Ola on WhatsApp about ${months[month.getMonth()]} ${selected}, ${month.getFullYear()}`}
+                  href={`/book?date=${selectedDateKey}`}
+                  aria-label={`Book Ola for ${months[month.getMonth()]} ${selected}, ${month.getFullYear()}`}
                 >
-                  MESSAGE OLA <ArrowUpRight size={14} />
+                  BOOK THIS DATE <ArrowUpRight size={14} />
                 </a>
               </>
             ) : (
