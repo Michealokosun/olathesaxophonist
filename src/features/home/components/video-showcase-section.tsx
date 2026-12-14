@@ -33,7 +33,7 @@ export default function VideoShowcaseSection() {
   return (
     <section className="video-showcase section" aria-label="Live performance videos">
       <motion.div className="section-kicker" {...scrollReveal}>
-        MICHAEL OLA · LIVE IN PERFORMANCE
+        01 — LIVE IN PERFORMANCE
       </motion.div>
       <motion.div className="video-showcase-heading" {...scrollReveal}>
         <h2>

@@ -1,4 +1,6 @@
-export const instagram = "https://www.tiktok.com/@olathe_saxophonist";
+export const instagram =
+  "https://www.instagram.com/micheal_ola1?jplx=MWg1MXp0cWM0ejhyNQ==";
+export const tiktok = "https://www.tiktok.com/@olathe_saxophonist";
 export const whatsapp = "https://wa.me/2347015636033";
 
 export const packages = [

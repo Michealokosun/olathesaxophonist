@@ -4,6 +4,7 @@ node_modules/
 /build/
 *.tsbuildinfo
 .env*
+.env.example*
 !.env.example
 .DS_Store
 npm-debug.log*

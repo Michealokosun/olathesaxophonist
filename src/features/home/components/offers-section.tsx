@@ -2,10 +2,9 @@
 
 import { useEffect } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { instagram, packages } from "@/features/home/data";
+import { ArrowUpRight } from "lucide-react";
+import { packages } from "@/features/home/data";
 import { scrollReveal } from "@/features/home/scroll-reveal";
-import { whatsapp } from "@/features/home/data";
 
 export default function OffersSection() {
   useEffect(() => {
@@ -62,7 +61,7 @@ export default function OffersSection() {
   return (
     <section className="offers-section section" id="offers">
       <motion.div className="section-kicker" {...scrollReveal}>
-        01 — WHAT WE OFFER
+        02 — WHAT WE OFFER
       </motion.div>
       <motion.div className="offers-heading" {...scrollReveal}>
         <h2>
@@ -70,12 +69,12 @@ export default function OffersSection() {
           <br />
           <em>Made for your moment.</em>
         </h2>
-        <p>
+        {/* <p>
           Choose a performance package for your occasion. Every booking is
           subject to availability.
-        </p>
+        </p> */}
       </motion.div>
-      <motion.div className="offer-showcase" {...scrollReveal}>
+      {/* <motion.div className="offer-showcase" {...scrollReveal}>
         <span className="offer-chip offer-chip-one">
           <b>PRIVATE SERENADE</b>
           <small>Romantic · 15–20 min</small>
@@ -100,29 +99,41 @@ export default function OffersSection() {
           <b>LIVE BAND</b>
           <small>Saxophone with musicians</small>
         </span>
-      </motion.div>
+      </motion.div> */}
       <div className="package-grid">
-        {packages.map(([number, name, price, details]) => (
-          <motion.article
-            className="package-card"
-            key={number}
-            {...scrollReveal}
-          >
-            <div className="package-top">
-              <span>{number}</span>
-              <strong>{price}</strong>
-            </div>
-            <h3>{name}</h3>
-            <ul>
-              {details.map((detail) => (
-                <li key={detail}>{detail}</li>
-              ))}
-            </ul>
-            <a href={`${whatsapp}?text=${encodeURIComponent(`Hello Ola, I’d like to make reservation for the ${name} package.`)}`} target="_blank" rel="noreferrer">
-              ASK ABOUT THIS PACKAGE <ArrowUpRight size={14} />
-            </a>
-          </motion.article>
-        ))}
+        {packages.map(([number, name, price, details], index) => {
+          const isFeatured = index === packages.length - 1;
+          return (
+            <motion.article
+              className={`package-card ${isFeatured ? "package-card-featured" : ""}`}
+              key={number}
+              {...scrollReveal}
+            >
+              <div>
+                <div className="package-top">
+                  <span>
+                    {number}
+                    {isFeatured && (
+                      <em className="package-badge">SIGNATURE</em>
+                    )}
+                  </span>
+                  <strong>{price}</strong>
+                </div>
+                <h3>{name}</h3>
+              </div>
+              <ul>
+                {details.map((detail) => (
+                  <li key={detail}>{detail}</li>
+                ))}
+              </ul>
+              <a
+                href={`/book?package=${encodeURIComponent(name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""))}`}
+              >
+                BOOK THIS PACKAGE <ArrowUpRight size={14} />
+              </a>
+            </motion.article>
+          );
+        })}
       </div>
     </section>
   );

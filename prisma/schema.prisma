@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  DECLINED
+  CANCELLED
+}
+
+model GigPackage {
+  id              String    @id @default(cuid())
+  slug            String    @unique
+  code            String
+  name            String
+  description     String
+  priceLabel      String?
+  durationMinutes Int
+  features        String[]  @default([])
+  active          Boolean   @default(true)
+  sortOrder       Int       @default(0)
+  bookings        Booking[]
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model BookingSettings {
+  id                  String   @id @default("default")
+  timeZone            String   @default("Africa/Lagos")
+  whatsappNumber      String   @default("2347015636033")
+  serviceAreaNote     String   @default("Based in Benin City, Nigeria. Travel outside Benin City is available with transportation and accommodation arranged prior to approval.")
+  bufferBeforeMinutes Int      @default(60)
+  bufferAfterMinutes  Int      @default(60)
+  minNoticeHours      Int      @default(48)
+  maxAdvanceDays      Int      @default(365)
+  cancelCutoffDays    Int      @default(7)
+  slotIntervalMinutes Int      @default(30)
+  readCalendarIds     String[] @default([])
+  writeCalendarId     String?
+  googleAccountEmail  String?
+  googleRefreshToken  String?
+  updatedAt           DateTime @updatedAt
+}
+
+model WeeklyAvailability {
+  id        String  @id @default(cuid())
+  dayOfWeek Int     @unique // 0 = Sunday .. 6 = Saturday
+  enabled   Boolean @default(true)
+  startTime String  // "HH:mm" in host timezone
+  endTime   String  // "HH:mm"; if <= startTime, window crosses midnight
+}
+
+model DateOverride {
+  id        String   @id @default(cuid())
+  date      String   @unique // "YYYY-MM-DD" in host timezone
+  isBlocked Boolean  @default(true)
+  startTime String?  // optional custom window when isBlocked = false
+  endTime   String?
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Booking {
+  id                  String        @id @default(cuid())
+  referenceCode       String        @unique
+  manageToken         String        @unique
+  status              BookingStatus @default(PENDING)
+  packageId           String
+  package             GigPackage    @relation(fields: [packageId], references: [id])
+  packageName         String
+  packagePrice        String?
+  durationMinutes     Int
+  bufferBeforeMinutes Int           @default(60)
+  bufferAfterMinutes  Int           @default(60)
+  startAt             DateTime
+  endAt               DateTime
+  timeZone            String        @default("Africa/Lagos")
+  clientName          String
+  clientEmail         String
+  clientPhone         String
+  venueName           String
+  venueAddress        String
+  eventType           String
+  notes               String?
+  declineReason       String?
+  googleEventId       String?
+  googleCalendarId    String?
+  reminder48SentAt    DateTime?
+  reminder24SentAt    DateTime?
+  approvedAt          DateTime?
+  declinedAt          DateTime?
+  cancelledAt         DateTime?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  @@index([status, startAt, endAt])
+  @@index([startAt])
+}

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowDown } from "lucide-react";
+import { ArrowDown, ArrowRight } from "lucide-react";
 import { heroWords } from "@/features/home/data";
 import { fadeUp } from "@/features/home/scroll-reveal";
 
@@ -67,12 +67,8 @@ export default function HeroSection({ ready }: { ready: boolean }) {
           Creating unforgettable moments through the power of music.
         </motion.p>
         <motion.div className="hero-actions" variants={fadeUp}>
-          <a
-            className="button button-gold"
-            href="#availability"
-            rel="noreferrer"
-          >
-            Check Availability <ArrowDown size={16} />
+          <a className="button button-gold" href="/book">
+            Book a Gig <ArrowRight size={16} />
           </a>
           <a className="text-link" href="#offers">
             VIEW PACKAGES <ArrowDown size={15} />
