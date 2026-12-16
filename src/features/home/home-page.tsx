@@ -11,6 +11,7 @@ import IntroScreen from "@/features/home/components/intro-screen";
 import OffersSection from "@/features/home/components/offers-section";
 import SocialMediaSection from "@/features/home/components/social-media-section";
 import VideoShowcaseSection from "@/features/home/components/video-showcase-section";
+import Loading from "./components/loadinani";
 
 export default function HomePage() {
   const [intro, setIntro] = useState(false);
@@ -40,7 +41,7 @@ export default function HomePage() {
         onClose={() => setPolicyOpen(false)}
       />
       <AnimatePresence onExitComplete={() => setHeroReady(true)}>
-        {intro && <IntroScreen />}
+        {intro && <Loading />}
       </AnimatePresence>
       <SiteHeader />
       <main>

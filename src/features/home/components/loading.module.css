@@ -1,0 +1,294 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 0 20px;
+  background: #000000;
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.lockup {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(8px, 1.4vw, 14px);
+}
+
+.badgeSlot {
+  width: clamp(12px, 2.3vw, 18px);
+  height: clamp(12px, 2.3vw, 18px);
+  flex-shrink: 0;
+  visibility: hidden;
+}
+
+.wordmark {
+  color: #ffffff;
+  font-size: clamp(1.15rem, 4.1vw, 2.35rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  transform-origin: center center;
+  will-change: transform, opacity;
+  animation: wordmarkAnim 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Trailing speed streaks on entry */
+.speedLines {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 140px;
+  height: 28px;
+  margin-left: -225px;
+  margin-top: -14px;
+  pointer-events: none;
+  animation: speedLinesAnim 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.speedLineTop,
+.speedLineBottom {
+  position: absolute;
+  right: 0;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.speedLineTop {
+  top: 0;
+  width: 115px;
+}
+
+.speedLineBottom {
+  bottom: 0;
+  width: 82px;
+}
+
+/* White character -> shrinks and turns into #ffc933 inside .badgeSlot */
+.tofuCube {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 110px;
+  height: 110px;
+  margin-left: -55px;
+  margin-top: -55px;
+  border-radius: 6px;
+  background-color: #ffffff;
+  transform-origin: center center;
+  will-change: transform, opacity, background-color;
+  animation: tofuSequence 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.face {
+  width: 100%;
+  height: 100%;
+  animation: faceFade 3.6s linear infinite;
+}
+
+.sleepyEyes {
+  animation: sleepySwap 3.6s linear infinite;
+}
+
+.wideEyes {
+  transform-origin: center 49px;
+  animation: wideSwap 3.6s linear infinite;
+}
+
+/* Keyframes */
+@keyframes tofuSequence {
+  0% {
+    opacity: 1;
+    background-color: #ffffff;
+    transform: translate(-65vw, 0) skewX(-14deg) scaleX(1.16) scaleY(0.9);
+  }
+  13% {
+    opacity: 1;
+    background-color: #ffffff;
+    transform: translate(12px, 0) skewX(6deg) scaleX(0.94) scaleY(1.06);
+  }
+  19% {
+    transform: translate(0, 0) skewX(0deg) scaleX(1.05) scaleY(0.95);
+  }
+  24% {
+    transform: translate(0, 0) skewX(0deg) scale(1);
+  }
+  29% {
+    transform: translate(0, 3px) skewX(-4deg) scaleX(1.07) scaleY(0.92);
+  }
+  34% {
+    transform: translate(0, -2px) skewX(4deg) scaleX(0.97) scaleY(1.04);
+  }
+  39% {
+    transform: translate(0, 0) skewX(0deg) scale(1);
+  }
+  44% {
+    background-color: #ffffff;
+    transform: translate(0, 4px) scaleX(1.06) scaleY(0.93);
+  }
+  50% {
+    opacity: 1;
+    background-color: #ffc933;
+    transform: translate(var(--target-x), calc(var(--target-y) + 2px))
+      scaleX(var(--target-scale)) scaleY(calc(var(--target-scale) * 1.45));
+  }
+  54%,
+  68% {
+    opacity: 1;
+    background-color: #ffc933;
+    transform: translate(var(--target-x), var(--target-y))
+      scale(var(--target-scale));
+  }
+  73% {
+    opacity: 1;
+    background-color: #ffc933;
+    transform: translate(var(--target-x), var(--target-y))
+      scale(calc(var(--target-scale) * 1.18));
+  }
+  78%,
+  88% {
+    opacity: 1;
+    background-color: #ffc933;
+    transform: translate(var(--target-x), var(--target-y))
+      scale(var(--target-scale));
+  }
+  94% {
+    opacity: 0;
+    background-color: #ffc933;
+    transform: translate(var(--target-x), var(--target-y))
+      scale(calc(var(--target-scale) * 0.7));
+  }
+  100% {
+    opacity: 0;
+    background-color: #ffffff;
+    transform: translate(-65vw, 0) scale(1);
+  }
+}
+
+@keyframes speedLinesAnim {
+  0% {
+    opacity: 0;
+    transform: translateX(-65vw) scaleX(0.6);
+  }
+  4% {
+    opacity: 0.95;
+  }
+  14% {
+    opacity: 0;
+    transform: translateX(30px) scaleX(0.2);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(30px) scaleX(0.2);
+  }
+}
+
+@keyframes faceFade {
+  0%,
+  44% {
+    opacity: 1;
+  }
+  48%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes sleepySwap {
+  0%,
+  28.9% {
+    opacity: 1;
+  }
+  29%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes wideSwap {
+  0%,
+  28.9% {
+    opacity: 0;
+    transform: scaleY(0.4);
+  }
+  29% {
+    opacity: 1;
+    transform: scaleY(1.15);
+  }
+  33%,
+  100% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes wordmarkAnim {
+  0%,
+  47% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  53% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+  57%,
+  88% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  94%,
+  100% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .speedLines,
+  .face {
+    display: none;
+  }
+
+  .tofuCube {
+    animation: none;
+    background-color: #ffc933;
+    transform: translate(var(--target-x), var(--target-y))
+      scale(var(--target-scale));
+  }
+
+  .wordmark {
+    animation: reducedPulse 1.8s ease-in-out infinite;
+  }
+
+  @keyframes reducedPulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.72;
+    }
+  }
+}
