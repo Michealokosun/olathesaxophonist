@@ -10,6 +10,7 @@ import {
   formatZonedTime,
   getTimeZoneShortLabel,
   getZonedDayOfWeek,
+  getZonedDateKey,
   parseTimeToMinutes,
   zonedDateTimeToUtc,
 } from "@/lib/timezone";
@@ -101,6 +102,32 @@ function resolveDayWindow(
     return null;
   }
   return { windowStartUtc, windowEndUtc };
+}
+
+export function isWithinAvailableHours(params: {
+  startAt: Date;
+  endAt: Date;
+  inputs: Pick<AvailabilityInputs, "timeZone" | "weekly" | "overrides">;
+}): boolean {
+  const dateKey = getZonedDateKey(params.startAt, params.inputs.timeZone);
+  const previousDateKey = addDaysToDateKey(dateKey, -1);
+  const override = params.inputs.overrides.get(dateKey);
+  if (override?.isBlocked) {
+    return false;
+  }
+
+  const candidateDateKeys = override
+    ? [dateKey]
+    : [dateKey, previousDateKey];
+
+  return candidateDateKeys.some((candidateDateKey) => {
+    const window = resolveDayWindow(candidateDateKey, params.inputs);
+    return (
+      window !== null &&
+      params.startAt.getTime() >= window.windowStartUtc.getTime() &&
+      params.endAt.getTime() <= window.windowEndUtc.getTime()
+    );
+  });
 }
 
 function hasSlotConflict(params: {
@@ -420,6 +447,22 @@ export async function verifySlotIsAvailable(params: {
     return {
       available: false,
       reason: `Bookings can only be scheduled up to ${inputs.maxAdvanceDays} days in advance.`,
+      timeZone: inputs.timeZone,
+      bufferBeforeMinutes: inputs.bufferBeforeMinutes,
+      bufferAfterMinutes: inputs.bufferAfterMinutes,
+    };
+  }
+
+  if (
+    !isWithinAvailableHours({
+      startAt: params.startAt,
+      endAt,
+      inputs,
+    })
+  ) {
+    return {
+      available: false,
+      reason: "The selected time is outside the available performance hours.",
       timeZone: inputs.timeZone,
       bufferBeforeMinutes: inputs.bufferBeforeMinutes,
       bufferAfterMinutes: inputs.bufferAfterMinutes,

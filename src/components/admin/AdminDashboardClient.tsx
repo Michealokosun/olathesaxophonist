@@ -26,7 +26,7 @@ type BookingItem = {
   clientName: string;
   clientEmail: string;
   clientPhone: string;
-  venueName: string;
+  venueName: string | null;
   venueAddress: string;
   eventType: string;
   notes: string | null;
@@ -533,7 +533,9 @@ export default function AdminDashboardClient({
                         <div>
                           <small>Venue</small>
                           <span>
-                            {b.venueName}, {b.venueAddress}
+                            {b.venueName
+                              ? `${b.venueName}, ${b.venueAddress}`
+                              : b.venueAddress}
                           </span>
                         </div>
                         <div>

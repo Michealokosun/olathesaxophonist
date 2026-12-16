@@ -165,7 +165,7 @@ export async function createGoogleCalendarEvent(params: {
     clientName: string;
     clientEmail: string;
     clientPhone: string;
-    venueName: string;
+    venueName: string | null;
     venueAddress: string;
     eventType: string;
     notes?: string | null;
@@ -181,7 +181,7 @@ export async function createGoogleCalendarEvent(params: {
     `Client: ${booking.clientName}`,
     `Phone / WhatsApp: ${booking.clientPhone}`,
     `Email: ${booking.clientEmail}`,
-    `Venue: ${booking.venueName}`,
+    ...(booking.venueName ? [`Venue: ${booking.venueName}`] : []),
     `Address: ${booking.venueAddress}`,
   ];
   if (booking.notes?.trim()) {
@@ -193,7 +193,9 @@ export async function createGoogleCalendarEvent(params: {
     method: "POST",
     data: {
       summary: `${booking.packageName} — ${booking.clientName} (${booking.eventType})`,
-      location: `${booking.venueName}, ${booking.venueAddress}`,
+      location: booking.venueName
+        ? `${booking.venueName}, ${booking.venueAddress}`
+        : booking.venueAddress,
       description: descriptionLines.join("\n"),
       start: {
         dateTime: booking.startAt.toISOString(),

@@ -21,7 +21,7 @@ export type ManageBookingView = {
   clientName: string;
   clientEmail: string;
   clientPhone: string;
-  venueName: string;
+  venueName: string | null;
   venueAddress: string;
   eventType: string;
   notes: string | null;
@@ -224,8 +224,12 @@ export default function ManageBookingClient({
             <div>
               <small>Venue</small>
               <strong>
-                {booking.venueName}
-                <br />
+                {booking.venueName && (
+                  <>
+                    {booking.venueName}
+                    <br />
+                  </>
+                )}
                 {booking.venueAddress}
               </strong>
             </div>

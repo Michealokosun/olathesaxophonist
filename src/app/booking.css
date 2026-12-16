@@ -765,7 +765,7 @@
 .wizard-pkg-card.selected {
   background: #1c1c1c;
   color: #fff8e6;
-  border-color: #f5b700;
+  border: none;
 }
 
 .wizard-pkg-main strong {
@@ -773,6 +773,11 @@
   font-size: 15px;
   font-weight: 600;
   margin-bottom: 3px;
+  color: var(--ink);
+}
+
+.wizard-pkg-card.selected .wizard-pkg-main strong {
+  color: white;
 }
 
 .wizard-pkg-main span {
@@ -800,17 +805,6 @@
 
 .wizard-pkg-card.selected .wizard-pkg-price {
   color: #f5b700;
-}
-
-.wizard-pkg-duration {
-  display: block;
-  font-size: 11px;
-  color: #8f877d;
-  margin-top: 2px;
-}
-
-.wizard-pkg-card.selected .wizard-pkg-duration {
-  color: rgba(255, 248, 230, 0.65);
 }
 
 .wizard-calendar-split {
@@ -970,9 +964,6 @@
     display: flex;
     align-items: center;
     gap: 10px;
-  }
-  .wizard-pkg-duration {
-    margin-top: 0;
   }
 }
 

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { isWithinAvailableHours } from "@/lib/availability";
 import { canClientModifyBooking } from "@/lib/booking-helpers";
 import {
   addDaysToDateKey,
@@ -7,6 +8,66 @@ import {
   zonedDateTimeToUtc,
 } from "@/lib/timezone";
 import { buildClientToHostWhatsappUrl } from "@/lib/whatsapp";
+
+test("isWithinAvailableHours accepts a custom time inside recurring hours", () => {
+  const startAt = zonedDateTimeToUtc("2026-12-21", "14:15", "Africa/Lagos");
+  const endAt = zonedDateTimeToUtc("2026-12-21", "14:45", "Africa/Lagos");
+
+  assert.equal(
+    isWithinAvailableHours({
+      startAt,
+      endAt,
+      inputs: {
+        timeZone: "Africa/Lagos",
+        weekly: [
+          { dayOfWeek: 1, enabled: true, startTime: "10:00", endTime: "22:00" },
+        ],
+        overrides: new Map(),
+      },
+    }),
+    true,
+  );
+});
+
+test("isWithinAvailableHours rejects times outside recurring hours", () => {
+  const startAt = zonedDateTimeToUtc("2026-12-21", "22:00", "Africa/Lagos");
+  const endAt = zonedDateTimeToUtc("2026-12-21", "22:30", "Africa/Lagos");
+
+  assert.equal(
+    isWithinAvailableHours({
+      startAt,
+      endAt,
+      inputs: {
+        timeZone: "Africa/Lagos",
+        weekly: [
+          { dayOfWeek: 1, enabled: true, startTime: "10:00", endTime: "22:00" },
+        ],
+        overrides: new Map(),
+      },
+    }),
+    false,
+  );
+});
+
+test("isWithinAvailableHours accepts early hours from a previous overnight window", () => {
+  const startAt = zonedDateTimeToUtc("2026-12-22", "00:30", "Africa/Lagos");
+  const endAt = zonedDateTimeToUtc("2026-12-22", "01:00", "Africa/Lagos");
+
+  assert.equal(
+    isWithinAvailableHours({
+      startAt,
+      endAt,
+      inputs: {
+        timeZone: "Africa/Lagos",
+        weekly: [
+          { dayOfWeek: 1, enabled: true, startTime: "10:00", endTime: "01:00" },
+        ],
+        overrides: new Map(),
+      },
+    }),
+    true,
+  );
+});
 
 test("zonedDateTimeToUtc handles Africa/Lagos (+01:00) and midnight crossing", () => {
   const start = zonedDateTimeToUtc("2026-12-19", "22:30", "Africa/Lagos");
@@ -63,4 +124,25 @@ test("buildClientToHostWhatsappUrl includes booking reference and venue", () => 
   const decoded = decodeURIComponent(url.split("?text=")[1]);
   assert.match(decoded, /OLA-TEST99/);
   assert.match(decoded, /Eko Hotel/);
+});
+
+test("buildClientToHostWhatsappUrl includes address when venue name is omitted", () => {
+  const startAt = zonedDateTimeToUtc("2026-12-19", "18:00", "Africa/Lagos");
+  const endAt = zonedDateTimeToUtc("2026-12-19", "19:00", "Africa/Lagos");
+  const url = buildClientToHostWhatsappUrl({
+    hostWhatsappNumber: "+234 701 563 6033",
+    referenceCode: "OLA-TEST99",
+    clientName: "Adaeze",
+    packageName: "Corporate & VIP Events",
+    startAt,
+    endAt,
+    timeZone: "Africa/Lagos",
+    eventType: "Corporate / VIP Event",
+    venueName: null,
+    venueAddress: "Plot 1415 Adetokunbo Ademola St",
+  });
+
+  const decoded = decodeURIComponent(url.split("?text=")[1]);
+  assert.match(decoded, /Venue: Plot 1415 Adetokunbo Ademola St/);
+  assert.doesNotMatch(decoded, /Venue: null|Venue: undefined|Venue: ,/);
 });

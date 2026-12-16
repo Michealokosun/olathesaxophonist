@@ -157,7 +157,7 @@ export type BookingEmailContext = {
   clientName: string;
   clientEmail: string;
   clientPhone: string;
-  venueName: string;
+  venueName: string | null;
   venueAddress: string;
   eventType: string;
   notes?: string | null;
@@ -181,7 +181,12 @@ function buildBookingDetailsList(ctx: BookingEmailContext) {
     { label: "Date", value: dateStr },
     { label: "Time", value: timeStr },
     { label: "Event Type", value: ctx.eventType },
-    { label: "Venue", value: `${ctx.venueName}, ${ctx.venueAddress}` },
+    {
+      label: "Venue",
+      value: ctx.venueName
+        ? `${ctx.venueName}, ${ctx.venueAddress}`
+        : ctx.venueAddress,
+    },
   ];
 }
 
@@ -370,7 +375,7 @@ export async function sendBookingReminderEmail(
       html: renderEmailShell({
         eyebrow: `${ctx.hoursBefore}-HOUR GIG REMINDER`,
         title: `Upcoming performance: ${ctx.clientName}`,
-        intro: `Reminder for your confirmed saxophone gig at ${ctx.venueName}.`,
+        intro: `Reminder for your confirmed saxophone gig at ${ctx.venueName || ctx.venueAddress}.`,
         details: [
           ...details,
           { label: "Phone / WhatsApp", value: ctx.clientPhone },

@@ -12,13 +12,12 @@ import {
   MessageCircle,
   X,
 } from "lucide-react";
-import BookingCalendarPicker, {
-  AvailableSlot,
-} from "@/components/booking/BookingCalendarPicker";
+import BookingCalendarPicker from "@/components/booking/BookingCalendarPicker";
 import type {
   PublicPackageDTO,
   PublicSettingsDTO,
 } from "@/lib/booking-config";
+import { formatZonedTime, zonedDateTimeToUtc } from "@/lib/timezone";
 
 const COUNTRY_CODES = [
   { code: "+234", label: "+234 (NG)" },
@@ -66,7 +65,6 @@ type SubmissionResult = {
     packageName: string;
     startAt: string;
     endAt: string;
-    venueName: string;
     venueAddress: string;
   };
 };
@@ -109,14 +107,13 @@ export default function BookPageClient({
   const [selectedDate, setSelectedDate] = useState<string | null>(
     initialDate && /^\d{4}-\d{2}-\d{2}$/.test(initialDate) ? initialDate : null,
   );
-  const [selectedSlot, setSelectedSlot] = useState<AvailableSlot | null>(null);
+  const [selectedTime, setSelectedTime] = useState("");
 
   const [clientName, setClientName] = useState("");
   const [clientEmail, setClientEmail] = useState("");
   const [countryCode, setCountryCode] = useState("+234");
   const [phoneLocal, setPhoneLocal] = useState("");
   const [eventType, setEventType] = useState(EVENT_TYPES[0]);
-  const [venueName, setVenueName] = useState("");
   const [venueAddress, setVenueAddress] = useState("");
   const [notes, setNotes] = useState("");
   const [website, setWebsite] = useState(""); // honeypot
@@ -127,6 +124,13 @@ export default function BookPageClient({
   const [redirectCountdown, setRedirectCountdown] = useState(2);
 
   const selectedPackage = packages.find((p) => p.id === selectedPkgId);
+  const selectedStartAt =
+    selectedDate && selectedTime
+      ? zonedDateTimeToUtc(selectedDate, selectedTime, settings.timeZone)
+      : null;
+  const selectedTimeDisplay = selectedStartAt
+    ? formatZonedTime(selectedStartAt, settings.timeZone)
+    : "";
 
   useEffect(() => {
     if (!submitted) return;
@@ -162,10 +166,6 @@ export default function BookPageClient({
       setStepError("Please enter a valid WhatsApp phone number.");
       return;
     }
-    if (venueName.trim().length < 2) {
-      setStepError("Please enter the venue name.");
-      return;
-    }
     if (venueAddress.trim().length < 5) {
       setStepError("Please enter the venue street address.");
       return;
@@ -175,8 +175,8 @@ export default function BookPageClient({
 
   const handleSubmit = async () => {
     setStepError(null);
-    if (!selectedPackage || !selectedSlot) {
-      setStepError("Please select a package and time slot.");
+    if (!selectedPackage || !selectedStartAt) {
+      setStepError("Please select a date and enter a start time.");
       return;
     }
 
@@ -188,11 +188,10 @@ export default function BookPageClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           packageId: selectedPackage.id,
-          startAt: selectedSlot.startAt,
+          startAt: selectedStartAt.toISOString(),
           clientName: clientName.trim(),
           clientEmail: clientEmail.trim(),
           clientPhone: `${countryCode}${cleanedLocal}`,
-          venueName: venueName.trim(),
           venueAddress: venueAddress.trim(),
           eventType,
           notes: notes.trim(),
@@ -262,7 +261,6 @@ export default function BookPageClient({
                 <div>
                   <small>Venue</small>
                   <span>
-                    {submitted.booking.venueName},{" "}
                     {submitted.booking.venueAddress}
                   </span>
                 </div>
@@ -324,7 +322,7 @@ export default function BookPageClient({
             const isDone = step > item.id;
             const canJump =
               item.id <= maxVisitedStep &&
-              !(item.id >= 3 && !selectedSlot) &&
+              !(item.id >= 3 && !selectedStartAt) &&
               !(item.id === 4 && !clientName.trim());
 
             return (
@@ -349,18 +347,17 @@ export default function BookPageClient({
           <div className="wizard-summary-pill">
             <div className="wizard-summary-items">
               <strong>{selectedPackage.name}</strong>
-              <span className="wizard-summary-sep">·</span>
-              <span>
-                {selectedPackage.durationMinutes} min
-                {selectedPackage.priceLabel
-                  ? ` (${selectedPackage.priceLabel})`
-                  : ""}
-              </span>
-              {selectedSlot && formattedDateDisplay && (
+              {selectedPackage.priceLabel && (
+                <>
+                  <span className="wizard-summary-sep">·</span>
+                  <span>{selectedPackage.priceLabel}</span>
+                </>
+              )}
+              {selectedStartAt && formattedDateDisplay && (
                 <>
                   <span className="wizard-summary-sep">·</span>
                   <strong>
-                    {formattedDateDisplay}, {selectedSlot.label}
+                    {formattedDateDisplay}, {selectedTimeDisplay}
                   </strong>
                 </>
               )}
@@ -403,7 +400,7 @@ export default function BookPageClient({
                         onClick={() => {
                           if (pkg.id !== selectedPkgId) {
                             setSelectedPkgId(pkg.id);
-                            setSelectedSlot(null);
+                            setSelectedTime("");
                           }
                         }}
                       >
@@ -419,9 +416,6 @@ export default function BookPageClient({
                               {pkg.priceLabel}
                             </span>
                           )}
-                          <span className="wizard-pkg-duration">
-                            {pkg.durationMinutes} min
-                          </span>
                         </div>
                       </button>
                     );
@@ -446,7 +440,8 @@ export default function BookPageClient({
                 <div className="wizard-card-head">
                   <h2>Pick a date &amp; time</h2>
                   <p>
-                    Only available dates and slots with travel buffer are shown.
+                    Choose an available date, then enter your preferred start
+                    time.
                   </p>
                 </div>
 
@@ -454,9 +449,17 @@ export default function BookPageClient({
                   packageId={selectedPackage.id}
                   timeZone={settings.timeZone}
                   selectedDate={selectedDate}
-                  selectedSlot={selectedSlot}
-                  onSelectDate={setSelectedDate}
-                  onSelectSlot={setSelectedSlot}
+                  onSelectDate={(date) => {
+                    setSelectedDate(date);
+                    setSelectedTime("");
+                  }}
+                  timeInput={{
+                    value: selectedTime,
+                    onChange: (time) => {
+                      setSelectedTime(time);
+                      setStepError(null);
+                    },
+                  }}
                   splitLayout
                 />
 
@@ -471,7 +474,7 @@ export default function BookPageClient({
                   <button
                     type="button"
                     className="wizard-next-btn"
-                    disabled={!selectedSlot}
+                    disabled={!selectedStartAt}
                     onClick={() => goToStep(3)}
                   >
                     Continue to Details <ArrowRight size={15} />
@@ -553,7 +556,6 @@ export default function BookPageClient({
                   <div className="wizard-form-section">
                     <div className="wizard-section-label">Event &amp; Venue</div>
                     <div className="form-grid">
-                      <div className="form-row-2">
                         <div className="field-group">
                           <label htmlFor="eventType">Event Type *</label>
                           <select
@@ -569,17 +571,6 @@ export default function BookPageClient({
                             ))}
                           </select>
                         </div>
-                        <div className="field-group">
-                          <label htmlFor="venueName">Venue Name *</label>
-                          <input
-                            id="venueName"
-                            className="field-input"
-                            value={venueName}
-                            onChange={(e) => setVenueName(e.target.value)}
-                            placeholder="Hotel, hall, or residence"
-                          />
-                        </div>
-                      </div>
 
                       <div className="field-group">
                         <label htmlFor="venueAddress">
@@ -632,7 +623,7 @@ export default function BookPageClient({
               </div>
             )}
 
-            {step === 4 && selectedPackage && selectedSlot && (
+            {step === 4 && selectedPackage && selectedStartAt && (
               <div>
                 <div className="wizard-card-head">
                   <h2>Review &amp; send</h2>
@@ -647,12 +638,9 @@ export default function BookPageClient({
                     <div>
                       <small>Package</small>
                       <strong>{selectedPackage.name}</strong>
-                      <span>
-                        {selectedPackage.durationMinutes} min
-                        {selectedPackage.priceLabel
-                          ? ` · Starting at ${selectedPackage.priceLabel}`
-                          : ""}
-                      </span>
+                      {selectedPackage.priceLabel && (
+                        <span>Starting at {selectedPackage.priceLabel}</span>
+                      )}
                     </div>
                     <button
                       type="button"
@@ -667,7 +655,7 @@ export default function BookPageClient({
                     <div>
                       <small>Date &amp; Time</small>
                       <strong>
-                        {formattedDateDisplay} at {selectedSlot.label}
+                        {formattedDateDisplay} at {selectedTimeDisplay}
                       </strong>
                       <span>{settings.timeZone}</span>
                     </div>
@@ -688,7 +676,7 @@ export default function BookPageClient({
                         {phoneLocal.replace(/\D/g, "").replace(/^0+/, "")}
                       </strong>
                       <span>
-                        {eventType} at {venueName}, {venueAddress}
+                        {eventType} at {venueAddress}
                       </span>
                       {notes.trim() && (
                         <>

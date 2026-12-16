@@ -21,7 +21,7 @@ const createBookingSchema = z.object({
     .trim()
     .min(7, "Please enter a valid WhatsApp phone number.")
     .max(25),
-  venueName: z.string().trim().min(2, "Venue name is required.").max(160),
+  venueName: z.string().trim().max(160).nullable().optional(),
   venueAddress: z
     .string()
     .trim()
@@ -135,7 +135,7 @@ export async function POST(request: NextRequest) {
         clientPhone: normalizedPhoneDigits.startsWith("+")
           ? normalizedPhoneDigits
           : `+${normalizedPhoneDigits}`,
-        venueName: data.venueName,
+        venueName: data.venueName?.trim() || null,
         venueAddress: data.venueAddress,
         eventType: data.eventType,
         notes: data.notes?.trim() || null,

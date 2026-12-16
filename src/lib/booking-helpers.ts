@@ -1,5 +1,5 @@
 import crypto from "crypto";
-import type { Booking } from "@prisma/client";
+import type { Booking } from "../../prisma/generated";
 import type { BookingEmailContext } from "@/lib/email";
 import { getAppBaseUrl } from "@/lib/google-calendar";
 import { buildClientToHostWhatsappUrl } from "@/lib/whatsapp";

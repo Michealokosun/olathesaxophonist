@@ -15,9 +15,13 @@ type Props = {
   packageId: string;
   timeZone: string;
   selectedDate: string | null;
-  selectedSlot: AvailableSlot | null;
+  selectedSlot?: AvailableSlot | null;
   onSelectDate: (dateKey: string) => void;
-  onSelectSlot: (slot: AvailableSlot | null) => void;
+  onSelectSlot?: (slot: AvailableSlot | null) => void;
+  timeInput?: {
+    value: string;
+    onChange: (value: string) => void;
+  };
   excludeBookingId?: string;
   splitLayout?: boolean;
 };
@@ -29,6 +33,7 @@ export default function BookingCalendarPicker({
   selectedSlot,
   onSelectDate,
   onSelectSlot,
+  timeInput,
   excludeBookingId,
   splitLayout = false,
 }: Props) {
@@ -49,6 +54,7 @@ export default function BookingCalendarPicker({
     "idle" | "loading" | "ready" | "error"
   >("idle");
   const [timeZoneLabel, setTimeZoneLabel] = useState(timeZone);
+  const isManualTimeEntry = timeInput !== undefined;
 
   const monthKey = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, "0")}`;
   const firstDay = new Date(month.getFullYear(), month.getMonth(), 1).getDay();
@@ -84,6 +90,12 @@ export default function BookingCalendarPicker({
   }, [monthKey, packageId]);
 
   useEffect(() => {
+    if (isManualTimeEntry) {
+      setSlots([]);
+      setSlotsStatus("idle");
+      return;
+    }
+
     if (!selectedDate) {
       setSlots([]);
       setSlotsStatus("idle");
@@ -125,11 +137,11 @@ export default function BookingCalendarPicker({
 
     void loadSlots();
     return () => controller.abort();
-  }, [selectedDate, packageId, excludeBookingId]);
+  }, [selectedDate, packageId, excludeBookingId, isManualTimeEntry]);
 
   const shiftMonth = (delta: number) => {
     setMonth(new Date(month.getFullYear(), month.getMonth() + delta, 1));
-    onSelectSlot(null);
+    onSelectSlot?.(null);
   };
 
   const formattedSelectedDate = selectedDate
@@ -194,7 +206,7 @@ export default function BookingCalendarPicker({
                 className={`slot-day-btn ${isOpen ? "open" : ""} ${isActive ? "active" : ""}`}
                 onClick={() => {
                   onSelectDate(dateKey);
-                  onSelectSlot(null);
+                  onSelectSlot?.(null);
                 }}
               >
                 {day}
@@ -246,37 +258,61 @@ export default function BookingCalendarPicker({
             >
               <strong>{formattedSelectedDate}</strong>
               <span>
-                {timeZoneLabel} ({timeZone})
+                {isManualTimeEntry
+                  ? `Times in ${timeZone}`
+                  : `${timeZoneLabel} (${timeZone})`}
               </span>
             </div>
 
-            {slotsStatus === "loading" && (
-              <p className="booking-panel-sub">Loading times…</p>
-            )}
-            {slotsStatus === "error" && (
-              <p className="alert-error">Could not load times.</p>
-            )}
-            {slotsStatus === "ready" && slots.length === 0 && (
-              <p className="alert-warning">
-                No open slots on this date. Pick another highlighted day.
-              </p>
-            )}
-            {slotsStatus === "ready" && slots.length > 0 && (
-              <div className="slots-grid">
-                {slots.map((slot) => {
-                  const isSelected = selectedSlot?.startAt === slot.startAt;
-                  return (
-                    <button
-                      key={slot.startAt}
-                      type="button"
-                      className={`time-slot-btn ${isSelected ? "active" : ""}`}
-                      onClick={() => onSelectSlot(slot)}
-                    >
-                      {slot.label}
-                    </button>
-                  );
-                })}
+            {timeInput ? (
+              <div className="field-group">
+                <label htmlFor="booking-start-time">
+                  Enter your preferred start time
+                </label>
+                <input
+                  id="booking-start-time"
+                  type="time"
+                  className="field-input"
+                  value={timeInput.value}
+                  onChange={(event) => timeInput.onChange(event.target.value)}
+                  required
+                />
+                <p className="booking-panel-sub">
+                  We’ll check your time against performance hours, other
+                  bookings, and travel buffers before submitting.
+                </p>
               </div>
+            ) : (
+              <>
+                {slotsStatus === "loading" && (
+                  <p className="booking-panel-sub">Loading times…</p>
+                )}
+                {slotsStatus === "error" && (
+                  <p className="alert-error">Could not load times.</p>
+                )}
+                {slotsStatus === "ready" && slots.length === 0 && (
+                  <p className="alert-warning">
+                    No open slots on this date. Pick another highlighted day.
+                  </p>
+                )}
+                {slotsStatus === "ready" && slots.length > 0 && (
+                  <div className="slots-grid">
+                    {slots.map((slot) => {
+                      const isSelected = selectedSlot?.startAt === slot.startAt;
+                      return (
+                        <button
+                          key={slot.startAt}
+                          type="button"
+                          className={`time-slot-btn ${isSelected ? "active" : ""}`}
+                          onClick={() => onSelectSlot?.(slot)}
+                        >
+                          {slot.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </>
             )}
           </div>
         )}

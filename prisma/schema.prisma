@@ -1,5 +1,6 @@
 generator client {
   provider = "prisma-client-js"
+  output = "./generated"
 }
 
 datasource db {
@@ -85,7 +86,7 @@ model Booking {
   clientName          String
   clientEmail         String
   clientPhone         String
-  venueName           String
+  venueName           String?
   venueAddress        String
   eventType           String
   notes               String?

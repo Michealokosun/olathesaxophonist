@@ -13,7 +13,7 @@ export function buildClientToHostWhatsappUrl(params: {
   endAt: Date;
   timeZone: string;
   eventType: string;
-  venueName: string;
+  venueName: string | null;
   venueAddress: string;
   manageUrl?: string;
 }): string {
@@ -31,7 +31,7 @@ export function buildClientToHostWhatsappUrl(params: {
     `Date: ${dateStr}`,
     `Time: ${startStr} - ${endStr} (${params.timeZone})`,
     `Event Type: ${params.eventType}`,
-    `Venue: ${params.venueName}, ${params.venueAddress}`,
+    `Venue: ${params.venueName ? `${params.venueName}, ` : ""}${params.venueAddress}`,
   ];
 
   if (params.manageUrl) {
